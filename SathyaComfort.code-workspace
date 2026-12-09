@@ -1,0 +1,10 @@
+{
+  "folders": [
+    { "name": "Sathya Comfort (Root)", "path": "." },
+    { "name": "Backend (Express + MongoDB)", "path": "backend" },
+    { "name": "Frontend (React + Vite)", "path": "frontend" }
+  ],
+  "settings": {
+    "editor.formatOnSave": true
+  }
+}
