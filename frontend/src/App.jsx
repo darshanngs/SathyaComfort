@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
 import {
@@ -43,6 +43,7 @@ export default function App() {
                   <Route path="/gallery" element={<GalleryPage />} />
                   <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
                   <Route path="/terms" element={<TermsPage />} />
+                  <Route path="*" element={<section className="section container"><h1 className="serif">Page not found</h1><p>This page may have moved or the address may be incorrect.</p><Link to="/">Return to the home page</Link></section>} />
                 </Routes>
               </Layout>
             }

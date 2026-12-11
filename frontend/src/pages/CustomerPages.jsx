@@ -591,6 +591,8 @@ export function ConfirmationPage() {
   const [verifiedPhone, setVerifiedPhone] = useState('');
   const [phoneInput, setPhoneInput] = useState('');
   const [verificationRequired, setVerificationRequired] = useState(false);
+  const [lookupError, setLookupError] = useState('');
+  const [lookupRetry, setLookupRetry] = useState(0);
   const [statusFresh, setStatusFresh] = useState(false);
   const [confirmationPdfUrl, setConfirmationPdfUrl] = useState('');
   const [pdfError, setPdfError] = useState('');
@@ -615,6 +617,7 @@ export function ConfirmationPage() {
     setBooking(null);
     setStatusFresh(false);
     setVerificationRequired(false);
+    setLookupError('');
     setLoading(true);
 
     let pollingTimer;
@@ -643,6 +646,7 @@ export function ConfirmationPage() {
             latestStatusRef.current = response.data.booking.bookingStatus;
             verificationDenied = false;
             setVerificationRequired(false);
+            setLookupError('');
             setStatusFresh(true);
             setBooking(response.data.booking);
             if (phone) sessionStorage.setItem(`sc_booking_phone:${bookingId}`, phone);
@@ -655,7 +659,7 @@ export function ConfirmationPage() {
             if (cancelled || controller.signal.aborted) return;
             lastError = fetchError;
             const status = fetchError.response?.status;
-            const temporary = !status || status === 404 || status === 408 || status === 429 || status >= 500;
+            const temporary = !status || status === 408 || status === 429 || status >= 500;
             if (!temporary || attempt === retryDelays.length - 1) break;
           }
         }
@@ -674,6 +678,7 @@ export function ConfirmationPage() {
           clearTimeout(pollingTimer);
         } else {
           setStatusFresh(false);
+          setLookupError(bookingLookupError(lastError, bookingId));
         }
         // Keep the last displayed booking/status; transient lookup failures stay in the console.
       } finally {
@@ -727,7 +732,7 @@ export function ConfirmationPage() {
       stopBookingStream();
       controller.abort();
     };
-  }, [bookingId, location.state, verifiedPhone]);
+  }, [bookingId, location.state, verifiedPhone, lookupRetry]);
 
   const pdfPhone = verifiedPhone
     || location.state?.phone
@@ -764,17 +769,18 @@ export function ConfirmationPage() {
   if (!booking) return (
     <section className="section container" style={{ maxWidth: 720 }} aria-live="polite">
       <span className="eyebrow">RESERVATION SUMMARY</span>
-      <h1 className="serif">Booking Request Submitted</h1>
+      <h1 className="serif">{lookupError.includes('was not found') ? 'Booking Not Found' : 'Reservation Summary'}</h1>
       <div className="card card-body">
         <p><b>Booking ID:</b> {bookingId}</p>
-        <p><b>Booking Status:</b> {verificationRequired ? 'Not verified' : 'Checking status…'}</p>
+        <p><b>Booking Status:</b> {verificationRequired ? 'Not verified' : lookupError.includes('was not found') ? 'Not found' : lookupError ? 'Unable to verify' : 'Checking status…'}</p>
+        {lookupError && <p className="alert alert-error" role="alert">{lookupError}</p>}
         {verificationRequired ? (
           <form onSubmit={(event) => { event.preventDefault(); setVerifiedPhone(phoneInput); }}>
             <p>Enter the mobile number used for this booking to verify its latest status.</p>
             <input className="field" type="tel" value={phoneInput} onChange={(event) => setPhoneInput(event.target.value)} placeholder="Mobile number used for booking" required />{' '}
             <button className="btn btn-outline btn-sm" type="submit">Verify booking status</button>
           </form>
-        ) : <p>Reservation details are being refreshed automatically.</p>}
+        ) : lookupError ? <button className="btn btn-outline btn-sm" type="button" onClick={() => setLookupRetry((count) => count + 1)}>Retry booking lookup</button> : <p>Reservation details are being refreshed automatically.</p>}
         <Link className="btn btn-outline btn-sm" to="/booking-status">Track a booking</Link>
       </div>
     </section>
