@@ -13,6 +13,6 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_URL
-        sync: false
+        value: https://sathyacomfort-1.onrender.com
       - key: PENDING_HOLD_MINUTES
         value: "120"

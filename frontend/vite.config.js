@@ -14,6 +14,9 @@ export default defineConfig(({ mode }) => {
     if (apiUrl.protocol !== 'https:' || ['localhost', '127.0.0.1', '::1'].includes(apiUrl.hostname)) {
       throw new Error('VITE_API_BASE_URL must use the deployed HTTPS backend address, not localhost.');
     }
+    if (apiUrl.pathname.replace(/\/+$/, '').toLowerCase().endsWith('/api/api')) {
+      throw new Error('VITE_API_BASE_URL must contain /api only once.');
+    }
   }
   return { plugins: [react()], server: { port: 5173 } };
 });

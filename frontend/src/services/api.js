@@ -1,7 +1,9 @@
 import axios from 'axios';
 
 const configuredApiUrl = import.meta.env.VITE_API_BASE_URL;
-export const API_BASE_URL = (configuredApiUrl || (import.meta.env.DEV ? 'http://localhost:5000/api' : '')).replace(/\/+$/, '');
+const configuredBase = (configuredApiUrl || (import.meta.env.DEV ? 'http://localhost:5000/api' : '')).replace(/\/+$/, '');
+// Accept either the API root or the service origin, while keeping all callers on one /api prefix.
+export const API_BASE_URL = configuredBase && /\/api$/i.test(configuredBase) ? configuredBase : configuredBase ? `${configuredBase}/api` : '';
 if (!API_BASE_URL) throw new Error('VITE_API_BASE_URL must point to the deployed backend API in production.');
 
 const api = axios.create({

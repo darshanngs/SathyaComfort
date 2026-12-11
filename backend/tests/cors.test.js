@@ -44,5 +44,32 @@ test('production CORS accepts only configured frontend origins', async () => {
   });
   assert.equal(await check('https://hotel.example'), true);
   assert.equal(await check('https://preview.example'), true);
+  assert.equal(await check('https://sathyacomfort-1.onrender.com'), true);
   assert.equal(await check('http://localhost:5173'), false);
+});
+
+test('production CORS handles primary frontend OPTIONS preflight without CLIENT_URL', async () => {
+  const app = express();
+  const options = createCorsOptions({ NODE_ENV: 'production' });
+  app.use(cors(options));
+  app.options('*', cors(options));
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise((resolve, reject) => {
+      server.once('listening', resolve);
+      server.once('error', reject);
+    });
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api/rooms/availability`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://sathyacomfort-1.onrender.com',
+        'Access-Control-Request-Method': 'GET',
+        'Access-Control-Request-Headers': 'authorization'
+      }
+    });
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get('access-control-allow-origin'), 'https://sathyacomfort-1.onrender.com');
+  } finally {
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
 });

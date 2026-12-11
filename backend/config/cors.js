@@ -4,6 +4,8 @@ function createCorsOptions(env = process.env) {
     .flatMap((value) => value.split(',').map((origin) => origin.trim()).filter(Boolean));
   const allowedOrigins = new Set([
     ...configuredOrigins,
+    // Keep the primary Render frontend working even if CLIENT_URL is unset.
+    'https://sathyacomfort-1.onrender.com',
     ...(env.NODE_ENV === 'production' ? [] : ['http://localhost:5173', 'http://localhost:5175'])
   ]);
   const isDevelopmentLocalOrigin = (origin) => env.NODE_ENV !== 'production'
